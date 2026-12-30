@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "name": "索引查询示例",
+  "goal": "提升标识符查找命中数，同时确保原有精确匹配和未成对的查询不会退化。",
+  "command": ["{python}", "-I", "-B", "judge.py"],
+  "objective": {"key": "correct", "direction": "max"},
+  "guards": {"correct": "max"},
+  "budget": {"candidates": 3, "calls": 8, "timeout_s": 8, "jobs": 2}
+}

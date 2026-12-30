@@ -1,0 +1,27 @@
+__pycache__/
+.venv/
+*.egg-info/
+*.pyc
+.hl/
+.ruff_cache/
+build/
+dist/
+local-runs/
+
+# Local runs, exported feedback and build artifacts
+.env
+.env.*
+*.pyz
+*.whl
+*.log
+/evidence/
+/my-first-hs/
+/search-hs/
+/cache-run/
+/cached-policy/
+/study/
+/verified-policy/
+/feedback.json
+/joint.html
+/SHA256SUMS
+/实验看板.html

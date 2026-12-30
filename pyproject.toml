@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hl-framework-local"
+version = "0.1.0"
+description = "Local, auditable experiments for programmatic heuristic learning"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = []
+license = "MIT"
+license-files = ["LICENSE"]
+
+[project.urls]
+Repository = "https://github.com/wonderful-0803/hl-framework"
+
+[project.scripts]
+hl = "hl.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["hl", "hl.*"]
+
+[tool.setuptools.package-data]
+hl = ["*.md", "*.html", "templates/**/*"]
+
+[tool.ruff]
+line-length = 108
+target-version = "py311"

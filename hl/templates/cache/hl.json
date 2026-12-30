@@ -1,0 +1,8 @@
+{
+ "schema":1, "name":"缓存准入", "goal":"减少回源读取，热点切换后每条轨迹最后一轮的缺失数不能增加。",
+ "command":["{python}","-I","-B","judge.py"],
+ "objective":{"key":"misses","direction":"min"},
+ "tie":{"key":"writes","direction":"min"},
+ "guards":{"tail_misses":"min","requests":"same"},
+ "budget":{"candidates":3,"calls":8,"timeout_s":15,"jobs":2}
+}

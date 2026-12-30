@@ -1,0 +1,1 @@
+{"dataset":"lookup-check","count":5,"samples":[["exact","PDF",["Pdf","PDF"],"PDF"],["mixed","CoLor",["color"],"color"],["absent","A",["AA"],null],["ambiguous","go",["Go","GO"],null],["mixed","Sun",["Moon","SUN"],"SUN"]]}

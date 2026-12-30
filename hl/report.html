@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>HL Framework · 实验记录</title>
+<style>
+:root{--ink:#132a34;--sub:#516570;--soft:#f4f7f9;--line:#dce4e9;--accent:#176350;--mid:#56b696;--bg:#f3f6f7;--warn:#a64627;--sans:"Inter","PingFang SC","Noto Sans CJK SC","Microsoft Yahei",system-ui,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 var(--sans);color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums}
+header{background:#112d37;color:white}main,.head{max-width:1180px;width:93%;margin:auto}main{padding:28px 0 44px}.head,.row,nav,.brand,.stage,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.head,.row{justify-content:space-between}.head{padding:17px 0}.brand{font:600 16px var(--mono);letter-spacing:.02em}.mark{height:23px;display:flex;gap:3px;align-items:end}.mark i{width:6px;background:#94ebc7;border-radius:2px;height:43%}.mark i:nth-child(2){height:70%}.mark i:last-child{height:100%}
+.badge{font-size:12px;background:#e3f5ec;color:#0c5c45;border-radius:20px;display:inline-block;padding:3px 10px;font-weight:600}
+.sub,small,footer{color:var(--sub);font-size:13px}.head small{color:#bed2d9}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3.5vw,36px);line-height:1.35;letter-spacing:-.03em;margin:8px 0}h2{font-size:19px;overflow-wrap:anywhere}.metric>div{min-width:0;overflow-wrap:anywhere}h3{font-size:16px;overflow-wrap:anywhere}p{overflow-wrap:anywhere}.lead{max-width:840px;color:var(--sub);margin:5px 0 18px}
+button,select{font:inherit;border:0;border-radius:8px;color:var(--ink);cursor:pointer;padding:7px 12px;background:white;border:1px solid var(--line)}
+button:hover,select:hover{border-color:var(--accent)}button:focus-visible,select:focus-visible{outline:3px solid #fac965;outline-offset:2px}
+nav{gap:6px}nav button{background:transparent;border:1px solid #4c6870;color:white;font-size:14px}
+nav button[aria-pressed=true]{color:#0e4337;background:#a9f4d5;border-color:#a9f4d5}
+.stage{gap:4px;padding:3px;border-radius:9px;background:#e5ecef}.stage button{font-size:13px;border-color:transparent;background:transparent;padding:5px 13px}.stage button[aria-pressed=true]{background:white;border-color:#dce6e9;color:var(--accent);font-weight:bold}.stage button[disabled]{opacity:.45;cursor:default}
+article{background:white;border:1px solid var(--line);border-radius:15px;padding:22px;min-width:0}article+article{margin-top:18px}
+.metric{display:grid;grid-template-columns:1.2fr 1fr 1.1fr;gap:32px;align-items:center;background:#143943;color:white;border:none;margin:15px 0 18px;padding:23px 27px}.metric small{font-size:13px;color:#c5dde0}.metric strong{font:600 36px/1.4 var(--sans);display:block;letter-spacing:-.025em}.metric .delta{color:#9ff1cc}.metric .neg{color:#ffc7b3}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch;margin-bottom:18px}.grid article{margin:0}
+.track,.stack{height:10px;display:flex;border-radius:4px;background:#e9eff2;overflow:hidden}.stack{height:14px;margin:13px 0;background:#56727a}.stack>span,.track>span{display:block;background:#88a4af;height:100%}.stack .up{background:#80ebbc}.stack .down{background:#ffae8f}.stack .same{background:#72909b}
+.legend{gap:4px 16px;font-size:13px}.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:#72909b}.legend .better:before{background:#80ebbc}.legend .worse:before{background:#ffae8f}
+.candidate{margin-top:9px;display:block;width:100%;text-align:left;padding:11px 13px;border:1px solid transparent;border-radius:10px}
+.candidate[aria-pressed=true]{background:#f0f9f5;border-color:#70ba9f}.candidate .track{height:7px;margin:9px 0 6px}.candidate em{font-style:normal;color:var(--sub);font-size:12px}
+.candidate .good,.good{color:var(--accent)}.candidate .bad,.bad{color:var(--warn)}
+.bar.good{background:#3fa488}.bar.bad{background:#e79c7c}
+.mono,code{font:14px/1.6 var(--mono);overflow-wrap:anywhere}.clue{padding:9px 0;border-bottom:1px solid var(--line)}.clue small{display:block;font-weight:bold;margin-bottom:3px}
+.stats{margin-top:14px;display:flex;gap:9px;flex-wrap:wrap}.stat{padding:8px 10px;border-radius:8px;background:var(--soft);min-width:90px;flex:1}.stat small{display:block;overflow-wrap:anywhere}.stat b{font-size:19px}
+table{width:100%;border-collapse:collapse;margin-top:14px;white-space:nowrap;text-align:right;font-size:14px}
+td,th{padding:9px 11px;border-bottom:1px solid #e6ecef}th{background:var(--soft);font-size:13px;color:var(--sub);font-weight:500}td:first-child,th:first-child{text-align:left}
+.container{overflow:auto;max-height:350px}.empty{color:var(--sub);padding:15px 0}details{font-size:14px;margin-top:13px}summary{cursor:pointer;color:#12654e;font-weight:600}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:17px}.chapter{font:600 12px var(--mono);letter-spacing:.06em;color:var(--accent);margin-bottom:5px}select{font-size:14px}.explain{margin-top:14px;padding:12px 14px;background:#f3f8f7;color:#365951;border-radius:10px;font-size:14px}.emph{font-size:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.metric{grid-template-columns:1fr 1fr;gap:14px}.metric>div:last-child{grid-column:1 / -1}.head{padding:15px 0}.metric strong{font-size:31px}}
+@media(max-width:520px){.head,main{width:92%}main{padding-top:20px}article{padding:16px}.metric{padding:17px;grid-template-columns:1.2fr 1fr;gap:14px 8px}.metric strong{font-size:21px}.metric small{font-size:12px}.stage button{padding:5px 9px}.head small{display:none}nav{width:100%}nav button{font-size:12px;padding:6px 9px}.mono{font-size:13px}.candidate{padding:10px}.stats{gap:5px}h2{font-size:17px}td,th{padding:7px 9px;font-size:13px}.lead{font-size:14px}h1{font-size:24px}}
+@media print{article{break-inside:avoid}body{background:white}*{print-color-adjust:exact}nav{display:none}.container{max-height:none}}
+</style>
+<header><div class="head"><div class="brand"><span class="mark"><i></i><i></i><i></i></span>HL Framework <small>/　实验记录</small></div><nav aria-label="项目" id="projects"></nav></div></header>
+<main><div id="title"></div>
+<div class="row"><div class="row"><select aria-label="实验轮次" id="round"></select><span id="phase"></span></div>
+<div class="stage"><button id="dev">开发对照</button><button id="gate">冻结验收</button></div></div>
+<div id="hero" aria-live="polite"></div>
+<div class="grid"><article><div class="row"><h2>同一基线下的表现</h2><span class="sub" id="direction"></span></div><p class="sub">点选任意一行，查看它的假设和结果。</p><div id="cards"></div></article><article id="detail"></article></div>
+<article id="groups"></article><article id="history"></article>
+<footer id="meta"></footer></main>
+<script>
+const bundle=/*DATA*/;
+const $=id=>document.getElementById(id);
+const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>typeof v==='number'?v.toLocaleString('en-US',{maximumSignificantDigits:7}):'—';
+const sum=a=>a.reduce((s,x)=>s+x,0);
+const table=(headers,rows)=>'<div class="container"><table><thead><tr>'+headers.map(h=>'<th>'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+safe(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const entries=bundle.items||[bundle];
+const words=entries[0].words;
+let current=0,r,stage='dev',records,choice;
+function chooseProject(i){
+ current=i;
+ const rounds=entries[i].state.rounds;
+ $('projects').innerHTML=entries.length===1?'<small>LOCAL　/　离线副本</small>':entries.map((e,n)=>'<button aria-pressed="'+(i===n)+'">'+safe(e.state.rounds.at(-1).spec.config.name)+'</button>').join('');
+ if(entries.length>1)[...$('projects').children].forEach((el,n)=>el.onclick=()=>chooseProject(n));
+ $('round').innerHTML=rounds.map((rr,n)=>'<option value="'+n+'">第 '+rr.number+' 轮</option>').join('');
+ $('round').value=rounds.length-1;
+ selectRound();
+}
+function selectRound(){
+ r=entries[current].state.rounds[Number($('round').value)];
+ const cfg=r.spec.config;
+ $('title').innerHTML='<div class="chapter">HEURISTIC LEARNING　/　'+safe(r.created.slice(0,10))+'</div><h1>'+safe(cfg.name)+'</h1><p class="lead">'+safe(cfg.goal)+'</p>';
+ $('phase').innerHTML='<span class="badge">'+safe(words[r.phase])+'</span>';
+ $('gate').disabled=!r.consumed;
+ show('dev');
+}
+function show(which){
+ stage=which;
+ for(const key of ['dev','gate'])$(key).setAttribute('aria-pressed',key===stage);
+ records=r.trials.filter(t=>t.split===stage&&t.kind!=='proposal');
+ const selected=records.find(t=>r.frozen&&t.name===r.frozen.name);
+ choice=selected||records.findLast(t=>t.kind==='candidate')||records.at(-1);
+ render();
+}
+function render(){
+ const base=records[0],cfg=r.spec.config,obj=cfg.objective;
+ const metric=t=>t.result?.totals[obj.key];
+ const value=metric(choice),before=metric(base),result=choice.result||{};
+ const stats=Object.entries(result.groups||{}),n=result.n||0;
+ const better=sum(stats.map(a=>a[1].better)),worse=sum(stats.map(a=>a[1].worse)),same=n-worse-better;
+ const bars=[['up',better],['same',same],['down',worse]];
+ const gain=result.gain;
+ const unit=typeof gain==='number'&&before?String(Number(Math.abs(100*gain/before).toFixed(2)))+'%':fmt(Math.abs(gain??0));
+ const pct=gain==null?'—':(gain===0?'持平':(gain>0?'改善 ':'退步 ')+unit);
+ const verdictText=['better','simpler'].includes(result.verdict)?'逐例约束通过':words[result.verdict||choice.status];
+ const display=stage==='dev'?'开发':'验收';
+ $('hero').innerHTML='<article class="metric"><div><small>'+display+'主指标 · '+safe(obj.key)+'</small><strong>'+fmt(before)+' → '+fmt(value)+'</strong><small>'+safe(base.name)+' → '+safe(choice.name)+'</small></div><div><small>主指标变化</small><strong class="'+(gain<0?'neg':'delta')+'">'+pct+'</strong><small>'+safe(verdictText)+'</small></div><div><small>配对表现 · '+n+' 个评测单位</small><div class="stack">'+bars.map(([c,v])=>'<span class="'+c+'" style="width:'+(n?v*100/n:0)+'%"></span>').join('')+'</div><div class="legend"><span class="better">改善 '+better+'</span><span>持平 '+same+'</span><span class="worse">退步 '+worse+'</span></div></div></article>';
+ const getColor=t=>['blocked','invalid','worse','error'].includes(t.result?.verdict||t.status)?'bad':['better','simpler'].includes(t.result?.verdict)?'good':'';
+ const maximum=Math.max(...records.map(t=>Math.abs(metric(t)||0)),1e-15);
+ $('direction').textContent=(obj.direction==='min'?'↓ 越小越好':'↑ 越大越好');
+ $('cards').innerHTML=records.map(t=>{
+   const verdict=t.result?.verdict||t.status,col=getColor(t);
+   const misses=sum(Object.values(t.result?.groups||{}).map(g=>g.blocked));
+   return '<button class="candidate" aria-pressed="'+(choice===t)+'"><span class="row"><b class="mono">'+safe(t.name)+'</b><b class="emph">'+fmt(metric(t))+'</b></span><span class="track"><span class="bar '+col+'" style="width:'+Math.abs(metric(t)||0)/maximum*100+'%"></span></span><span class="row"><em class="'+col+'">'+safe(words[verdict])+(misses?' · '+misses+' 例违约':'')+'</em><em>'+safe(({candidate:'候选',replay:'复测',baseline:'基线','gate-base':'对照','gate-choice':'冻结版'})[t.kind]||t.kind)+' · '+fmt(t.seconds==null?null:Number(t.seconds.toFixed(3)))+' s</em></span></button>';
+ }).join('');
+ [...$('cards').children].forEach((e,i)=>e.onclick=()=>{choice=records[i];render()});
+ const src=r.trials.find(t=>t.name===choice.name&&t.kind==='candidate')||choice;
+ let section='<div class="chapter">策略记录　/　'+safe(choice.id)+'</div><h2 class="mono">'+safe(choice.name)+'</h2><small>快照 '+safe(choice.digest.slice(0,12))+(src.parent?'　父版 '+safe(src.parent):'')+'</small>';
+ for(const [k,s] of [['hypothesis','假设'],['probe','能区分两者的情形'],['reject','放弃条件']])if(src[k])section+='<div class="clue"><small>'+s+'</small><p>'+safe(src[k])+'</p></div>';
+ if(choice.error)section+='<div class="clue bad">'+safe(choice.error)+'</div>';
+ section+='<div class="stats">'+Object.entries(result.totals||{}).map(([k,v])=>'<div class="stat"><small>'+safe(k)+'</small><b>'+fmt(v)+'</b></div>').join('')+'</div>';
+ if(choice===base)section+='<p class="explain">本阶段的对照版本。其他候选与它使用相同的评测协议。</p>';
+ if(result.verdict==='blocked')section+='<p class="explain bad">有样本违反硬约束。即使总分改善，也不能晋级。</p>';
+ $('detail').innerHTML=section;
+ let g='<div class="row"><h2>分组结果</h2><small>主指标按样本比较，违约单独统计</small></div>';
+ if(stats.length){
+   const headers=['分组','改善','持平','退步','违约'];
+   if(stage==='dev')headers.push('动作变化');
+   g+=table(headers,stats.map(([key,v],idx)=>[stage==='gate'?'组 '+(idx+1):key,v.better,v.same,v.worse,v.blocked,...(stage==='dev'?[v.actions]:[])]));
+   if(stage==='dev'&&result.changes?.length)g+='<details><summary>逐例差异 · '+result.changes.length+' 条</summary>'+table(['样本','收益','动作变化','违反约束'],result.changes.map(x=>[x.id,fmt(x.gain),x.action_changed?'是':'否',x.broken.join(' / ')||'—']))+'</details>';
+   if(stage==='gate')g+='<p class="sub">验收组名已隐藏。这里只展示分组数量与指标，不展示动作或原输入。</p>';
+ }else g+='<p class="empty">请选择有完整结果的候选版本以查看配对差异。</p>';
+ $('groups').innerHTML=g;
+ const total=sum(r.trials.map(t=>t.seconds||0)),calls=r.trials.filter(t=>t.kind!=='proposal').length;
+ const notes=entries[current].state.notes.filter(t=>t.round===r.number);
+ $('history').innerHTML='<div class="row"><h2>证据与记录</h2><small>'+calls+' / '+cfg.budget.calls+' 评测调用　·　累计 '+total.toFixed(2)+' s</small></div>'+
+ (r.reason?'<p class="lead">'+safe(r.reason)+'</p>':'')+
+ notes.map(t=>'<div class="explain"><b>'+safe(t.trigger)+'</b><p>'+safe(t.check)+'</p><p>'+safe(t.boundary)+' '+safe(t.counterexample)+'</p></div>').join('')+
+ '<details><summary>本轮账本 · 含提案与失败记录</summary>'+table(['记录','类型','版本','结果','用时 / s'],r.trials.map(t=>[t.id,t.kind,t.name,words[t.result?.verdict||t.status],fmt(t.seconds)]))+'</details><p class="sub">累计时间包含夹具与提案执行。并发运行会重叠。晋级只更新本地实验库。</p>';
+ $('meta').innerHTML='<span>HL Framework '+safe(r.spec.host.framework)+'　/　Python '+safe(r.spec.host.python)+'</span><span class="mono">protocol '+safe(r.contract.slice(0,16))+'</span>';
+}
+$('round').onchange=selectRound;
+$('dev').onclick=()=>show('dev');
+$('gate').onclick=()=>show('gate');
+chooseProject(0);
+</script></html>
