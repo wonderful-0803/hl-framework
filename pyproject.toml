@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hl-framework-local"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local, auditable experiments for programmatic heuristic learning"
 requires-python = ">=3.11"
 readme = "README.md"
@@ -22,7 +22,7 @@ hl = "hl.__main__:main"
 include = ["hl", "hl.*"]
 
 [tool.setuptools.package-data]
-hl = ["*.md", "*.html", "templates/**/*"]
+hl = ["*.md", "*.html", "templates/**/*", "adapters/*.py", "adapters/*.mjs"]
 
 [tool.ruff]
 line-length = 108

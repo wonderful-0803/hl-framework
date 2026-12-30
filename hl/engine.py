@@ -28,6 +28,8 @@ class Experiment(Journal):
             self.audit()
         spec = contract(self.root, gate)
         for previous in self.state["rounds"]:
+            if spec["gate"].get("missing"):
+                break
             old = previous["spec"]
             for data in [old["dev"], old["gate"]] if previous.get("consumed") else [old["dev"]]:
                 require(
@@ -102,7 +104,8 @@ class Experiment(Journal):
     def _allow(self, r, candidates, calls):
         left = budget(r)
         require(candidates <= left["remaining_candidates"], "候选预算不足")
-        require(calls + 2 <= left["remaining_calls"], "评测预算不足，需保留两次验收调用")
+        reserved = 0 if r["spec"]["gate"].get("missing") else 2
+        require(calls + reserved <= left["remaining_calls"], "评测预算不足，需保留两次验收调用")
 
     def batch(self, plans, jobs=1, generated=None):
         r = self.check("open")
@@ -148,6 +151,7 @@ class Experiment(Journal):
 
     def freeze(self, name="auto"):
         r = self.check("open")
+        require(not r["spec"]["gate"].get("missing"), "未提供独立验收数据，只能完成开发实验")
         self.audit()
         choice = (
             leader(r)
@@ -171,6 +175,7 @@ class Experiment(Journal):
 
     def accept(self):
         r = self.check("frozen")
+        require(not r["spec"]["gate"].get("missing"), "未提供独立验收数据，只能完成开发实验")
         self.audit()
         frozen = r["frozen"]
         require(budget(r)["remaining_calls"] >= 2, "缺少验收预算")

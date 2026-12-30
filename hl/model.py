@@ -26,8 +26,21 @@ def split_info(root, name):
 
 def contract(root, gate):
     cfg = validate(read(root / "hl.json"))
-    dev, gate = split_info(root, "dev"), split_info(root, gate)
-    require(dev["dataset"] != gate["dataset"] and dev["content"] != gate["content"], "开发与验收必须分开")
+    dev = split_info(root, "dev")
+    provenance = root / "judge/provenance.json"
+    if (
+        gate == "gate"
+        and not inside(root, "data/gate").exists()
+        and provenance.is_file()
+        and not provenance.is_symlink()
+        and read(provenance).get("dev_only") is True
+    ):
+        gate = dict(name="gate", dataset="未提供", missing=True)
+    else:
+        gate = split_info(root, gate)
+        require(
+            dev["dataset"] != gate["dataset"] and dev["content"] != gate["content"], "开发与验收必须分开"
+        )
     env = {k: os.environ.get(k) for k in cfg.get("env", [])}
     result = dict(
         config=cfg,
@@ -168,6 +181,7 @@ class Journal:
             if first["status"] == "done" and first["result"]["verdict"] == "baseline":
                 stable = dict(name=first["name"], digest=first["digest"])
             if r.get("consumed"):
+                require(not spec["gate"].get("missing"), "未提供验收数据，不能晋级")
                 key = spec["gate"]["dataset"]
                 require(key not in used, "重复验收")
                 used.add(key)

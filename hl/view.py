@@ -39,6 +39,7 @@ def brief(j):
         stable=j.state["stable"],
         leader=best["name"] if best else None,
         frozen=r.get("frozen"),
+        dev_only=r["spec"]["gate"].get("missing", False),
         budget=budget(r),
     )
 
@@ -58,13 +59,16 @@ def markdown(j):
     b = brief(j)
     stable = (b["stable"] or {}).get("name", "无")
     best = b["leader"] or "无"
-    available = max(0, min(b["budget"]["remaining_candidates"], b["budget"]["remaining_calls"] - 2))
+    reserved = 0 if r["spec"]["gate"].get("missing") else 2
+    available = max(0, min(b["budget"]["remaining_candidates"], b["budget"]["remaining_calls"] - reserved))
     suggestion = {
         "open": f"可再试 {available} 个候选。查看 context，按开发证据选择 trial、freeze 或 close。",
         "frozen": "先核实冻结版本。accept 只运行一次。也可 close 放弃验收。",
         "starting": "检查中断，必要时 recover。",
         "testing": "验收组已消耗，请执行 recover。",
     }
+    if r["spec"]["gate"].get("missing"):
+        suggestion["open"] = "仅开发实验。查看 context，运行 trial，使用 first 收尾。不会晋级。"
     lines = [
         f"# {cfg['name']} · HL",
         "",

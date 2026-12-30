@@ -28,7 +28,7 @@
 
 ## 2　准备数据和评测器
 
-data/dev 和 data/gate 下各有一份 `manifest.json`。至少包含唯一的数据集标识和正整数 count。
+完整验收需要在 data/dev 和 data/gate 下各提供一份 `manifest.json`。[自动接入](onboarding.md) 可显式省略 gate，框架在冻结的来源记录中标注 dev_only。此时仅跑开发，禁止 freeze 与 accept。至少包含唯一的数据集标识和正整数 count。
 
 ~~~json
 {"dataset":"validation-2026-01","count":120}

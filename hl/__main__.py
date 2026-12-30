@@ -9,8 +9,10 @@ from importlib.resources import files
 from pathlib import Path
 
 from . import __version__
+from .discovery import scan
 from .engine import Experiment
 from .io import atomic, encode, inside, lock, read, require
+from .onboard import first, onboard
 from .view import brief, html, line, markdown
 
 
@@ -43,6 +45,16 @@ def parser():
     def cmd(key, help):
         return s.add_parser(key, help=help, description=help)
 
+    a = cmd("scan", "只读发现候选决策、测试与已有实验，不运行项目代码")
+    a.add_argument("source", nargs="?", type=Path)
+    a.add_argument("--limit", type=int, default=12)
+    a = cmd("onboard", "按已核对的计划建实验并运行基线。省略 --plan 时只读扫描")
+    a.add_argument("source", nargs="?", type=Path)
+    a.add_argument("--plan", type=Path)
+    a.add_argument("--out", type=Path, help="独立实验目录，默认 .hl-lab/<name>")
+    a = cmd("first", "复测开发领先版本，按条件验收一次并生成审计报告")
+    a.add_argument("--plan", help="可选，实验目录内的候选提案列表")
+    a.add_argument("--jobs", type=int, default=1)
     a = cmd("init", "在新目录生成可运行项目")
     a.add_argument("directory", type=Path)
     a.add_argument("--template", choices=["cache", "starter"], default="cache")
@@ -83,6 +95,14 @@ def parser():
 
 def run(args):
     action = args.action
+    if action in ("scan", "onboard"):
+        source = (args.source or args.project).resolve(strict=True)
+        if action == "scan":
+            return scan(source, args.limit), 0
+        if not args.plan:
+            require(not args.out, "指定 --out 时需要 --plan")
+            return scan(source), 0
+        return onboard(source, args.plan, args.out)
     if action == "init":
         init(args.directory, args.template)
         return dict(directory=str(args.directory), template=args.template), 0
@@ -111,6 +131,8 @@ def run(args):
     require(root.is_dir() and (root / "hl.json").is_file(), "请使用 -p 指定包含 hl.json 的项目")
     with lock(root / ".hl"):
         j = Experiment(root)
+        if action == "first":
+            return first(j, args.plan, args.jobs)
         if action == "start":
             runs = j.start(args.gate)
         elif action == "trial":

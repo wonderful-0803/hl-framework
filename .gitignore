@@ -3,6 +3,7 @@ __pycache__/
 *.egg-info/
 *.pyc
 .hl/
+.hl-lab/
 .ruff_cache/
 build/
 dist/
